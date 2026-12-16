@@ -427,4 +427,8 @@ def user_logout(request):
 ```
 - @login_required decorator restricts access to a view to authenticated users. Add the decorator before a view function to restrict acess to it. 
 
-
+When working with forms, Django generally wants you to create:
+    In forms.py: a form class to declare the form fields.
+    In views.py: A view that defines what ought to happen when a user opens the form URL in the browser, and submits the form.
+    In the app's templates directory: A template that describes how the form is rendered in the browser.
+    In urls.py, a mapping is done between the desired URL path and the corresponding view so that the site knows what code to execute given the page or path the user is requesting.

@@ -22,6 +22,12 @@ def user_login(request):
 
     return render(request, 'tracker/login.html')
 
+def user_signup(request):
+    if request.method == 'POST':
+        username = request.POST.get('username')
+        password = request.POST.get('password')
+
+
 def user_logout(request):
     logout(request)
     return redirect('login')
