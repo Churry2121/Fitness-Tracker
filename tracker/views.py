@@ -1,11 +1,13 @@
 from django.shortcuts import (render, 
                               redirect, 
                               get_object_or_404)
-from .models import Workout
+from .models import *
 from .forms import WorkoutForm, WorkoutExerciseFormSet, WorkoutExerciseUpdateFormSet
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required 
 from django.contrib import messages
+from .forms import SignUpForm
+from django.contrib.auth.models import User
 
 # Create your views here.
 def user_login(request):
@@ -22,10 +24,22 @@ def user_login(request):
 
     return render(request, 'tracker/login.html')
 
-def user_signup(request):
+def user_signup_form(request):
     if request.method == 'POST':
-        username = request.POST.get('username')
-        password = request.POST.get('password')
+        form = SignUpForm(request.POST)
+        if form.is_valid():
+            # Set the user's password and save the user object
+            user = form.save() # hashes password1 and saves username + email
+            login(request, user) # log the user in immediately
+            messages.info(request, "Account created Successfully!")
+
+            return redirect('workout_list')
+
+    else:
+        # This runs when the user clicks the button to load the page
+        form = SignUpForm()
+        
+    return render(request, 'tracker/signup.html', {'form': form})
 
 
 def user_logout(request):
@@ -37,18 +51,20 @@ def workout_list(request): # this view handles the page that displays all workou
                             # It queries the database for every Workout object, orders 
                             # them by date (most recent first, thanks to the - prefix), 
                             # and passes that list to a template called workout_list.html.
-    workouts = Workout.objects.all().order_by('-date')
+    workouts = Workout.objects.filter(user=request.user).order_by('-date') # replace all() with filter to only render user's
     return render(request, 'tracker/workout_list.html', {'workouts': workouts}) # render() combines the template with the 
                                                                                 # data nad returns the finished HTML page
-
+@login_required
 def add_workout(request):
     if request.method == 'POST':
         form = WorkoutForm(request.POST)
         formset = WorkoutExerciseFormSet(request.POST)
 
         if form.is_valid() and formset.is_valid():
-            workout = form.save()  # save Workout first so it has a pk (aka. ad id number)
-            formset = WorkoutExerciseFormSet(request.POST, instance=workout) # once the workout is saved, we want to bind we bind the formset to it (instance=workout) so each WorkoutExercise row knows which workout it belongs to.
+            workout = form.save(commit=(False)) #builds the object, don't hit DB yet
+            workout.user = request.user # attach the logged-in user
+            workout.save()
+            formset = WorkoutExerciseFormSet(request.POST, instance=workout) # once the workout is saved, we want to bind the formset to it (instance=workout) so each WorkoutExercise row knows which workout it belongs to.
             formset.save() # formset.save() creates all the WorkoutExercise rows in one go.
 
             return redirect('workout_list')
@@ -59,9 +75,9 @@ def add_workout(request):
 
     return render(request, 'tracker/add_workout.html', {'form': form, 'formset': formset})
 
-
+@login_required
 def del_workout(request, pk):
-    workout = Workout.objects.get(id=pk)
+    workout = get_object_or_404(Workout, id=pk, user=request.user) # getting workout only created by logged-in user
 
     if request.method == 'POST':
         # delete the band from the database
@@ -71,11 +87,12 @@ def del_workout(request, pk):
 
     return render(request, 'tracker/delete_workout.html', {'workout': workout})
 
+@login_required
 def update_workout(request, pk):
     context = {} # dictionary for initial data with 
                 # field names as keys
     
-    obj = get_object_or_404(Workout, id=pk)
+    obj = get_object_or_404(Workout, id=pk, user=request.user) # getting workout only created by logged-in user
 
     form = WorkoutForm(request.POST or None, instance=obj)
     formset = WorkoutExerciseUpdateFormSet(request.POST or None, instance=obj)

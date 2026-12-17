@@ -432,3 +432,8 @@ When working with forms, Django generally wants you to create:
     In views.py: A view that defines what ought to happen when a user opens the form URL in the browser, and submits the form.
     In the app's templates directory: A template that describes how the form is rendered in the browser.
     In urls.py, a mapping is done between the desired URL path and the corresponding view so that the site knows what code to execute given the page or path the user is requesting.
+
+## What is id=pk?
+`id=pk` is a keyword argument that says "find the row whose id column equals the value in the variable pk."
+`id` represents the rows in the model's table. Django automatically adds an auto-incrementing integer `id` to find every model that doesn't define its own primary key, so your workouts get ids 1, 2, 3, and so on. `pk` is just a variable name in the view function. `<pk>` captures whatever appears in that spot of the URL and passes into the view as an argument named `<pk>`
+

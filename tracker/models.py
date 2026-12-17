@@ -1,4 +1,5 @@
 from django.db import models
+from django.contrib.auth.models import User
 
 class Exercise(models.Model): # this model is a separate, reusable table that can be reused for multiple different workouts
                                 # making this into a dropdown menu when adding a workout
@@ -11,6 +12,10 @@ class Exercise(models.Model): # this model is a separate, reusable table that ca
         return self.name
     
 class Workout(models.Model):
+    # ForeignKey means each Workout points to exactly one user, and on_delete=models.CASCADE deletes means deleting a user deletes their Workout too
+    user = models.ForeignKey(User, on_delete=models.CASCADE) #links workout to specific user so noone can access the others'
+
+
     title = models.CharField(max_length=200) # creates a text fields that can hold up to 200 characters. 
                                                 # this is where you'll store the name of the workout.
     duration = models.IntegerField(help_text="Duration in minutes") # creates a whole number field for storing how many minutes the workout lasted.
