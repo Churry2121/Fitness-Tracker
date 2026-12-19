@@ -9,4 +9,5 @@ urlpatterns = [
     path('<pk>/update', views.update_workout, name='update_workout'),
     path('logout', views.user_logout, name='logout'),
     path('signup/', views.user_signup_form, name='signup'),
+    path('statistics/', views.user_stat, name='statistics'),
 ]

@@ -7,7 +7,9 @@ from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required 
 from django.contrib import messages
 from .forms import SignUpForm
-from django.contrib.auth.models import User
+from datetime import date, timedelta
+from django.utils.safestring import mark_safe
+from .calendar_utils import WorkoutCalendar
 
 # Create your views here.
 def user_login(request):
@@ -105,3 +107,27 @@ def update_workout(request, pk):
     context['form'] = form
     context['formset'] = formset
     return render(request, "tracker/workout_form.html", context)
+
+@login_required
+def user_stat(request):
+    # reads ?year=2026&month=12 from the URL
+    # GET data are strings, so type case to integer
+    today = date.today()
+    year = int(request.GET.get('year', today.year)) 
+    month = int(request.GET.get('month', today.month))
+
+    workout_dates = Workout.objects.filter(
+        user=request.user, date__year=year, date__month=month
+    ).values_list('date', flat=True)
+    days = {d.day for d in workout_dates}
+
+    html = WorkoutCalendar(days).formatmonth(year, month)
+
+    prev = date(year, month, 1) - timedelta(days=1)
+    nxt = date(year, month, 28) + timedelta(days=4)  # always lands in next month
+
+    return render(request, 'tracker/statistics.html', {
+        'calendar': mark_safe(html),
+        'prev': prev,
+        'next': nxt,
+    })

@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f5f7f3">
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'tracker/css/site.css' %}">
+    <title>Statistics | Training log</title>
+    <style>
+        .statistics-heading {
+            margin-bottom: 26px;
+        }
+
+        .statistics-tabs {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .statistics-tabs .section-tab {
+            display: inline-flex;
+            min-height: 36px;
+            align-items: center;
+            justify-content: center;
+            padding: 6px 12px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--surface);
+            color: var(--muted);
+            font-size: 0.9rem;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .statistics-tabs .section-tab.is-active {
+            border-color: var(--accent);
+            background: var(--accent);
+            color: white;
+        }
+
+        .statistics-tabs .section-tab:not(.is-active):hover {
+            border-color: var(--line);
+            background: var(--accent-soft);
+            color: var(--ink);
+        }
+
+        .calendar-panel {
+            padding: 24px;
+        }
+
+        .calendar-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .calendar-nav {
+            display: inline-flex;
+            min-height: 38px;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 0 12px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: white;
+            color: #52635a;
+            font-size: 0.86rem;
+            font-weight: 700;
+            text-decoration: none;
+            transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+        }
+
+        .calendar-nav:hover {
+            border-color: #cbd9ce;
+            background: var(--accent-soft);
+            color: var(--accent-dark);
+        }
+
+        .calendar-nav:focus-visible {
+            outline: 3px solid rgba(40, 102, 77, 0.28);
+            outline-offset: 3px;
+        }
+
+        .calendar-wrap {
+            overflow-x: auto;
+        }
+
+        table.month,
+        table.calendar {
+            width: 100%;
+            min-width: 560px;
+            border-collapse: separate;
+            border-spacing: 6px;
+            table-layout: fixed;
+        }
+
+        table.month caption,
+        table.calendar caption {
+            padding: 4px 0 16px;
+            color: var(--ink);
+            font-size: 1.08rem;
+            font-weight: 750;
+            letter-spacing: -0.02em;
+            text-align: left;
+        }
+
+        table.month th,
+        table.calendar th {
+            height: 38px;
+            border: 0;
+            color: var(--muted);
+            font-size: 0.72rem;
+            font-weight: 750;
+            letter-spacing: 0.08em;
+            text-align: center;
+            text-transform: uppercase;
+        }
+
+        table.month td,
+        table.calendar td {
+            height: 72px;
+            border: 1px solid var(--line);
+            border-radius: 9px;
+            background: #fbfcfa;
+            color: #52635a;
+            font-size: 0.9rem;
+            font-weight: 650;
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        table.month td:hover,
+        table.calendar td:hover {
+            border-color: #cbd9ce;
+            background: #f7f9f6;
+        }
+
+        table.month td.noday,
+        table.calendar td.noday,
+        table.month td.noday:hover,
+        table.calendar td.noday:hover {
+            border-color: transparent;
+            background: transparent;
+        }
+
+        table.month td.workout,
+        table.calendar td.workout {
+            border-color: var(--accent);
+            background: var(--accent);
+            color: white;
+            font-weight: 800;
+            box-shadow: 0 5px 14px rgba(40, 102, 77, 0.16);
+        }
+
+        table.month td.workout:hover,
+        table.calendar td.workout:hover {
+            border-color: var(--accent-dark);
+            background: var(--accent-dark);
+        }
+
+        .calendar-legend {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 16px 0 0;
+            color: var(--muted);
+            font-size: 0.82rem;
+        }
+
+        .legend-dot {
+            width: 9px;
+            height: 9px;
+            flex: 0 0 auto;
+            border-radius: 50%;
+            background: var(--accent);
+        }
+
+        @media (max-width: 600px) {
+            .calendar-panel {
+                padding: 18px 14px;
+            }
+
+            .calendar-toolbar {
+                align-items: stretch;
+            }
+
+            .calendar-nav {
+                flex: 1;
+            }
+
+            table.month,
+            table.calendar {
+                min-width: 520px;
+                border-spacing: 4px;
+            }
+
+            table.month td,
+            table.calendar td {
+                height: 64px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="site-header">
+        <div class="header-inner">
+            <a class="brand" href="{% url 'workout_list' %}">
+                <span class="brand-mark" aria-hidden="true">F</span>
+                <span>Training log</span>
+            </a>
+            <a class="logout-link" href="{% url 'logout' %}">Log out</a>
+        </div>
+    </header>
+    <main class="page-shell">
+        <div class="statistics-heading">
+            <p class="eyebrow">Your training, tracked</p>
+            <h1>Fitness statistics</h1>
+        </div>
+
+        <nav class="statistics-tabs" aria-label="Workout views">
+            <a class="section-tab" href="{% url 'workout_list' %}">Recent sessions</a>
+            <a class="section-tab is-active" href="{% url 'statistics' %}" aria-current="page">Statistics</a>
+        </nav>
+
+        <section class="panel calendar-panel" aria-label="Workout calendar">
+            <div class="calendar-toolbar">
+                <a class="calendar-nav" href="?year={{ prev.year }}&month={{ prev.month }}" aria-label="View previous month">&laquo; Prev</a>
+                <a class="calendar-nav" href="?year={{ next.year }}&month={{ next.month }}" aria-label="View next month">Next &raquo;</a>
+            </div>
+            <div class="calendar-wrap">
+                {{ calendar }}
+            </div>
+            <p class="calendar-legend"><span class="legend-dot" aria-hidden="true"></span> Workout completed</p>
+        </section>
+    </main>
+</body>
+</html>

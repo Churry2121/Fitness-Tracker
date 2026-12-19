@@ -170,9 +170,38 @@
         .list-heading {
             display: flex;
             align-items: baseline;
-            justify-content: space-between;
-            gap: 16px;
+            justify-content: flex-start;
+            gap: 10px;
             margin-bottom: 14px;
+        }
+
+        .section-tab {
+            min-height: 36px;
+            padding: 6px 12px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--surface);
+            color: var(--muted);
+            font: inherit;
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+
+        .section-tab a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .section-tab.is-active {
+            border-color: var(--accent);
+            background: var(--accent);
+            color: white;
+        }
+
+        .section-tab:not(.is-active):hover {
+            transform: none;
+            background: var(--accent-soft);
+            color: var(--ink);
         }
 
         .list-heading h2 {
@@ -182,6 +211,7 @@
         }
 
         .session-count {
+            margin-left: auto;
             color: var(--muted);
             font-size: 0.87rem;
         }
@@ -414,11 +444,18 @@
                 <p class="eyebrow">Your training, tracked</p>
                 <h1 id="page-title">Workout history</h1>
             </div>
+            <a href="{% url 'add_workout' %}" class="button">
+                <span class="button-plus" aria-hidden="true">+</span>
+                Log a workout
+            </a>
         </section>
 
         <section aria-labelledby="workouts-heading">
             <div class="list-heading">
-                <h2 id="workouts-heading">Recent sessions</h2>
+                <h2 id="workouts-heading"><button type="button" class="section-tab{% if request.resolver_match.url_name != 'statistics' %} is-active{% endif %}"{% if request.resolver_match.url_name != 'statistics' %} aria-current="page"{% endif %}>Recent sessions</button></h2>
+                <h2><button type="button" class="section-tab{% if request.resolver_match.url_name == 'stat' %} is-active{% endif %}"{% if request.resolver_match.url_name == 'statistics' %} aria-current="page"{% endif %}>
+                    <a href="{% url 'statistics' %}">Statistics</a>
+                </button></h2>
                 {% if workouts %}
                     <span class="session-count">{{ workouts|length }} session{{ workouts|length|pluralize }}</span>
                 {% endif %}
