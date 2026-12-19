@@ -3,18 +3,35 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Deleting Workout Confirmation</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'tracker/css/site.css' %}">
+    <title>Delete workout | Training log</title>
 </head>
 <body>
-    <h1>Delete Workout</h1>
-
-    <p>Are you sure you want to delete this workout?: {{ workout.name }}</p>
-
-    {#This form only has one button, the submit button to successfully delete the Workout object#}
-    <form action="" method="post">
-    {% csrf_token %}
-    <input type="submit" value="Delete">
-    </form>
-
+    <header class="site-header">
+        <div class="header-inner">
+            <a class="brand" href="{% url 'workout_list' %}">
+                <span class="brand-mark" aria-hidden="true">F</span>
+                <span>Training log</span>
+            </a>
+            <a class="logout-link" href="{% url 'logout' %}">Log out</a>
+        </div>
+    </header>
+    <main class="page-shell">
+        <div class="page-heading">
+            <p class="eyebrow">Workout history</p>
+            <h1>Delete workout</h1>
+        </div>
+        <section class="panel">
+            <p class="notice notice-danger">Are you sure you want to delete “{{ workout.title }}”?</p>
+            <form action="" method="post">
+                {% csrf_token %}
+                <div class="actions">
+                    <button type="submit" class="button-danger">Delete workout</button>
+                    <a class="button button-secondary" href="{% url 'workout_list' %}">Cancel</a>
+                </div>
+            </form>
+        </section>
+    </main>
 </body>
 </html>

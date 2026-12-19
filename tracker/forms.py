@@ -9,7 +9,7 @@ class SignUpForm(UserCreationForm):
     username = forms.CharField(max_length=100)
     email = forms.EmailField()
 
-    # Don't need a password field since UserCreationForm automatically offers that field when rendering it (password1 and password2)
+    # Don't need a password field since UserCreationForm automatically offers that field when rendering it (password1 and password2 )
 
     class Meta(UserCreationForm.Meta):
         model = User

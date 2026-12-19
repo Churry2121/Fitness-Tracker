@@ -3,111 +3,32 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Updating Workout</title>
+    {% load static %}
+    <title>Update workout | Training log</title>
 
     <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="{% static 'tracker/css/site.css' %}">
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-
-        }
-
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background-color: #f5f7fa;
-            color: #333;
-            line-height: 1.6;
-            padding: 2rem;
-        }
-
-        .container {
-            max-width: 500px;
-            margin: 0 auto;
-
-        }
-
-        h1 {
-            font-size: 1.8rem;
-            margin-bottom: 1.5rem;
-            color: #1a1a2e;
-        }
-
-        .form-group {
-            margin-bottom: 1.2rem;
-        }
-
-        label {
-            display: block;
-            margin-bottom: 0.3rem;
-            font-weight: 600;
-            font-size: 0.95rem;
-
-        }
-
-        input[type="text"],
-        input[type="number"],
-        input[type="date"] {
-            width: 100%;
-            padding: 0.6rem 0.8rem;
-            border: 1px solid #ddd;
-            border-radius: 6px;
-            font-size: 1rem;
-            transition: border-color 0.2s;
-        }
-
-        input:focus {
-            outline: none;
-            border-color: #4361ee;
-
-        }
-
-        .btn {
-            background-color: #4361ee;
-            color: white;
-            padding: 0.7rem 1.5rem;
-            border: none;
-            border-radius: 6px;
-            font-size: 1rem;
-            cursor: pointer;
-            margin-right: 0.5rem;
-        }
-
-        .btn:hover {
-            background-color: #3a56d4;
-        }
-
-        .back-link {
-            color: #4361ee;
-            text-decoration: none;
-            font-size: 0.95rem;
-        }
-
-        .back-link:hover {
-            text-decoration: underline;
-        }
-
-        .actions {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-            margin-top: 0.5rem;
-        }
-
-        .error-list {
-            color: #e74c3c;
-            font-size: 0.85rem;
-            margin-top: 0.3rem;
-
-        }
-    </style>
+</head>
 <body>
-    <div class="container">
-       <h1>Updating Workout...</h1>
+    <header class="site-header">
+        <div class="header-inner">
+            <a class="brand" href="{% url 'workout_list' %}">
+                <span class="brand-mark" aria-hidden="true">F</span>
+                <span>Training log</span>
+            </a>
+            <a class="logout-link" href="{% url 'logout' %}">Log out</a>
+        </div>
+    </header>
+    <main class="page-shell">
+        <div class="page-heading">
+            <p class="eyebrow">Workout history</p>
+            <h1>Update workout</h1>
+            <p class="intro">Edit the session details and exercises.</p>
+        </div>
+        <section class="panel">
         <form method="post">
             {% csrf_token %} 
             {%comment%}
@@ -151,12 +72,13 @@
             {% endfor %}
             
             <div class="actions">
-                <button type="submit" class="btn">Update Workout</button>
-                <a href="{% url 'workout_list' %}" class="back-link">Cancel</a>
+                <button type="submit">Save changes</button>
+                <a href="{% url 'workout_list' %}" class="text-link">Cancel</a>
             </div>
             
         </form>
-    </div>
+        </section>
+    </main>
 
     <script>
         $(document).ready(function() {
